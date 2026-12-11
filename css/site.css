@@ -179,6 +179,33 @@ h3 { font-size: clamp(22px, 2.1vw, 30px); letter-spacing: -.03em; line-height: 1
   .toast:nth-child(3) { display: none; }
 }
 
+/* ---- hero, centred over the wall ---------------------------------------------------------- */
+
+.hero { min-height: max(680px, min(100svh, 980px)); text-align: center; justify-content: center; padding: 110px 0 80px; }
+.wall .plane { transform: translate(-50%, -46%) rotateX(32deg) rotateZ(-13deg) scale(1.08); }
+.wall img { border-color: rgba(255, 255, 255, .1); }
+.wall::after { background:
+  radial-gradient(ellipse 50% 46% at 50% 50%, rgba(11, 11, 12, .94) 0, rgba(11, 11, 12, .86) 50%, rgba(11, 11, 12, .45) 80%, rgba(11, 11, 12, .25) 100%),
+  linear-gradient(180deg, rgba(11, 11, 12, .85) 0, rgba(11, 11, 12, 0) 150px),
+  linear-gradient(0deg, var(--bg) 0, rgba(11, 11, 12, 0) 220px) !important; }
+.hero .wrap { display: block; }
+.hero .copy { max-width: 1080px; margin: 0 auto; }
+.hero .top { margin: 0 0 26px; font-size: 14px; color: var(--muted); }
+.hero h1 { font-size: clamp(46px, 6.4vw, 100px); line-height: .95; letter-spacing: -.05em; margin: 0 0 26px; text-wrap: balance; }
+.hero h1 .rot { display: inline-block; color: var(--red); overflow: hidden; vertical-align: bottom; padding-bottom: .06em; margin-bottom: -.06em; }
+.hero h1 .rot span { display: inline-block; }
+.hero h1 .rot.out span { animation: rotOut .35s var(--ease) both; }
+.hero h1 .rot.in span { animation: rotIn .5s var(--ease) both; }
+@keyframes rotOut { to { transform: translateY(-105%); opacity: 0; } }
+@keyframes rotIn { from { transform: translateY(105%); opacity: 0; } }
+.hero .lede { max-width: 31em; margin: 0 auto; color: #a9a6a0; text-wrap: balance; }
+.hero .ctas { justify-content: center; margin-top: 34px; }
+@media (max-width: 760px) {
+  .hero { display: flex; min-height: 100svh; padding: 100px 0 60px; }
+  .wall .plane { transform: translate(-50%, -48%) rotateX(32deg) rotateZ(-13deg); }
+  .hero .top { font-size: 13px; }
+}
+
 /* ---- ticker -------------------------------------------------------------------------------- */
 
 .ticker { position: relative; padding: 46px 0; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: -1px; background: var(--bg); }

@@ -1,8 +1,0 @@
-.git
-.wrangler
-raw
-.gitignore
-.assetsignore
-.nojekyll
-CNAME
-wrangler.jsonc

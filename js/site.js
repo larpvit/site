@@ -107,44 +107,22 @@ function tick() {
 addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }, { passive: true });
 addEventListener("resize", () => requestAnimationFrame(tick));
 
-/* ---- hero --------------------------------------------------------------------------------- */
+/* ---- hero: the word that changes --------------------------------------------------------- */
 
 {
-  const go = () => { $(".hero h1").classList.add("in"); $(".hero h1 .reg")?.classList.add("in"); };
-  requestAnimationFrame(go);
-  setTimeout(go, 120);
-}
-{
-  // The phone rises a little faster than the page as you leave.
-  const stage = $("#stage");
-  onScroll.push(() => { if (!still) stage.style.setProperty("--rise", `${(-Math.min(scrollY, innerHeight) * 0.12).toFixed(1)}px`); });
-  // The phone's notifications, one after another.
-  const toasts = $$("#toasts .toast");
-  toasts.forEach((t, i) => setTimeout(() => t.classList.add("in"), still ? 0 : 1300 + i * 650));
-}
-
-/* ---- ticker: drifts, and runs faster while you scroll -------------------------------------- */
-
-{
-  const rows = $$(".ticker .row");
-  rows.forEach((r) => { r.innerHTML += r.innerHTML; });
-  const pos = rows.map(() => 0);
-  let boost = 0, prev = scrollY, visible = false;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe($(".ticker"));
-  const run = () => {
-    const y = scrollY;
-    boost = lerp(boost, Math.min(40, Math.abs(y - prev)), 0.12);
-    prev = y;
-    if (visible && !still) rows.forEach((r, i) => {
-      const dir = +r.dataset.dir;
-      const half = r.scrollWidth / 2;
-      pos[i] = (pos[i] + 0.5 + boost * 0.35) % half;
-      const x = dir > 0 ? -pos[i] : pos[i] - half;
-      r.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
-    });
-    requestAnimationFrame(run);
-  };
-  requestAnimationFrame(run);
+  const rot = $("#rot");
+  const words = ["class", "mark", "deadline", "assignment", "exam seat"];
+  let i = 0;
+  if (rot && !still) setInterval(() => {
+    rot.classList.remove("in");
+    rot.classList.add("out");
+    setTimeout(() => {
+      i = (i + 1) % words.length;
+      rot.firstElementChild.textContent = words[i];
+      rot.classList.remove("out");
+      rot.classList.add("in");
+    }, 340);
+  }, 2400);
 }
 
 /* ---- the skip calculator, by VIT's rule: rounded up, 100·attended > 74·total --------------- */

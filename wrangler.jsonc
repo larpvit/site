@@ -1,0 +1,8 @@
+// app.larpvit.me on Cloudflare: the folder as static files, no code. Deploy with `npx wrangler deploy`.
+{
+  "name": "larpvit",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "assets": { "directory": ".", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "app.larpvit.me", "zone_name": "larpvit.me", "custom_domain": true }]
+}

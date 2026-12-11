@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>larpVIT · VTOP, fixed.</title>
+<meta name="description" content="An open source VTOP app for VIT Vellore. Attendance you can plan, assignments that upload from your phone and the whole campus in 3D. For Android, iPhone, Windows, macOS and Linux.">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://app.larpvit.me/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://app.larpvit.me/">
+<meta property="og:title" content="larpVIT · VTOP, fixed.">
+<meta property="og:description" content="Attendance you can plan, assignments that upload from your phone and the whole campus in 3D. Free and open source.">
+<meta property="og:image" content="https://app.larpvit.me/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/syne_mono.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="8 6 80 82">
+      <rect class="p1" x="22" y="10" width="22" height="66" fill="#ECEAE4" transform="rotate(-4 33 43)"/>
+      <rect class="p2" x="24" y="60" width="56" height="22" fill="#D44A3F" transform="rotate(3 52 71)"/>
+      <g class="p3" transform="rotate(9 63 29)"><rect x="50" y="16" width="26" height="26" fill="#B77167"/>
+        <g fill="#ECEAE4" fill-opacity=".55"><circle cx="54" cy="20" r="1"/><circle cx="60" cy="20" r="1"/><circle cx="66" cy="20" r="1"/><circle cx="72" cy="20" r="1"/><circle cx="57" cy="25" r="1"/><circle cx="63" cy="25" r="1"/><circle cx="69" cy="25" r="1"/><circle cx="54" cy="30" r="1"/><circle cx="60" cy="30" r="1"/><circle cx="66" cy="30" r="1"/><circle cx="72" cy="30" r="1"/><circle cx="57" cy="35" r="1"/><circle cx="63" cy="35" r="1"/><circle cx="69" cy="35" r="1"/></g></g>
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5Z"/></symbol>
+    <symbol id="os-android" viewBox="0 0 24 24"><path d="M6 10h12v7.5a1.5 1.5 0 0 1-1.5 1.5H15v2.5a1.25 1.25 0 0 1-2.5 0V19h-1v2.5a1.25 1.25 0 0 1-2.5 0V19H7.5A1.5 1.5 0 0 1 6 17.5V10Zm-2.75 0c.7 0 1.25.56 1.25 1.25v4.5a1.25 1.25 0 0 1-2.5 0v-4.5c0-.69.56-1.25 1.25-1.25Zm17.5 0c.7 0 1.25.56 1.25 1.25v4.5a1.25 1.25 0 0 1-2.5 0v-4.5c0-.69.56-1.25 1.25-1.25ZM6 9a6 6 0 0 1 3.1-4.9L8 2.4l.7-.4L9.9 3.8A6 6 0 0 1 12 3.4a6 6 0 0 1 2.1.4L15.3 2l.7.4-1.1 1.7A6 6 0 0 1 18 9H6Zm3.5-2.6a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Zm5 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Z"/></symbol>
+    <symbol id="os-apple" viewBox="0 0 24 24"><path d="M16.4 12.7c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2-1.1 2.8-2.3.9-1.3 1.2-2.5 1.3-2.6 0 0-2.5-1-2.5-3.6Zm-2.3-6.9c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.4-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.5 2.8-1.3Z"/></symbol>
+    <symbol id="os-iphone" viewBox="0 0 24 24"><path d="M8 1.5h8A2.5 2.5 0 0 1 18.5 4v16a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 20V4A2.5 2.5 0 0 1 8 1.5Zm0 2a.5.5 0 0 0-.5.5v16c0 .28.22.5.5.5h8a.5.5 0 0 0 .5-.5V4a.5.5 0 0 0-.5-.5h-1.3l-.4 1h-4.6l-.4-1H8Zm2.5 15h3a.75.75 0 0 1 0 1.5h-3a.75.75 0 0 1 0-1.5Z"/></symbol>
+    <symbol id="os-windows" viewBox="0 0 24 24"><path d="M2.5 4.6 10.3 3.5v7.7H2.5V4.6Zm8.8-1.2L21.5 2v9.2H11.3V3.4ZM2.5 12.3h7.8v7.8l-7.8-1.1v-6.7Zm8.8 0h10.2V22l-10.2-1.4v-8.3Z"/></symbol>
+    <symbol id="os-linux" viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v14h16V5H4Zm2.3 3.3 1.4-1.4L12.8 12l-5.1 5.1-1.4-1.4 3.7-3.7-3.7-3.7ZM12 16h6v2h-6v-2Z"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="larpVIT home"><svg class="mark build" aria-hidden="true"><use href="#mark"/></svg><span>larp<b>VIT</b></span></a>
+    <nav aria-label="Sections">
+      <a href="#skip">Attendance</a>
+      <a href="#assignments">Assignments</a>
+      <a href="#map">Map</a>
+      <a href="#more">Features</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="grow"></div>
+    <a class="gh" href="https://github.com/larpvit/larpvit-app" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg><span>GitHub</span></a>
+    <a class="btn solid" href="#download">Download</a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================== hero ============================== -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow" data-reveal><i></i><span>Open source · made for VIT Vellore</span></div>
+    <h1 class="split" aria-label="VTOP, fixed.">
+      <span class="line">VTOP,</span>
+      <span class="line"><span class="reg" data-ink="fixed.">fixed<em>.</em></span></span>
+    </h1>
+    <p class="lede" data-reveal style="--d:.35s">Attendance you can plan around, assignments that upload from your phone and the whole campus in 3D. <strong>One app for Android, iPhone, Windows, Mac and Linux.</strong></p>
+    <div class="ctas" data-reveal style="--d:.5s">
+      <a class="btn solid" id="hero-dl" href="#download"><svg aria-hidden="true"><use href="#i-down"/></svg><span>Download</span><small></small></a>
+      <a class="btn ghost" href="#skip">See what it does <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="meta" data-reveal style="--d:.6s"><span data-version>Latest release</span><span>Free</span><span>No account</span><span>Updates itself</span></div>
+
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="tilt">
+        <div class="laptop"><div class="screen"><img src="img/d-dark-home.jpg" alt="" width="1800" height="1125" fetchpriority="high"></div><div class="base"></div></div>
+        <div class="toasts" id="toasts">
+          <div class="toast"><div class="ic"><svg><use href="#mark"/></svg></div><b>Programming Basics · 68%</b><time>now</time><span>Below 75 · attend next 6</span></div>
+          <div class="toast"><div class="ic"><svg><use href="#mark"/></svg></div><b>Due tomorrow · Drawing Workbook</b><time>2m</time><span>Applied Science</span></div>
+          <div class="toast"><div class="ic"><svg><use href="#mark"/></svg></div><b>Lunch · 12:30</b><time>9m</time><span>Phulka · Dhal · Thanduri Chicken</span></div>
+        </div>
+        <div class="phone"><img src="img/p-dark-today.jpg" alt="" width="720" height="1600"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ticker ============================== -->
+<div class="ticker" aria-hidden="true">
+  <div class="row" data-dir="1"><span>Attendance</span><span>Timetable</span><span>Assignments</span><span>Scan to PDF</span><span>Marks</span><span>Grades</span><span>GPA planner</span><span>Exam seats</span></div>
+  <div class="row o" data-dir="-1"><span>Mess menu</span><span>Leave planner</span><span>Campus map</span><span>Floor plans</span><span>Class notes</span><span>Reminders</span><span>Circulars</span><span>Day and night</span></div>
+</div>
+
+<!-- ============================== skip ============================== -->
+<section class="sec cream sheet" id="skip">
+  <div class="wrap">
+    <div class="sec-head split2">
+      <div>
+        <div class="kicker" data-reveal><b>01</b> Attendance</div>
+        <h2 class="split" style="margin-top:26px">Know how many you can <em>skip.</em></h2>
+      </div>
+      <p class="lede" data-reveal>larpVIT counts the way VIT does: rounded up, so 74.01% is 75. Every course shows how many classes you can miss, or how many it takes to get back over the line. <strong>Try it.</strong></p>
+    </div>
+
+    <div class="calc">
+      <div class="card" data-reveal id="calc">
+        <div class="courses" role="group" aria-label="Pick a course">
+          <button type="button" data-a="33" data-t="38" data-name="Calculus" data-room="MB-210" aria-pressed="true">Calculus</button>
+          <button type="button" data-a="17" data-t="25" data-name="Programming Basics" data-room="SJT-318" aria-pressed="false">Prog. Basics</button>
+          <button type="button" data-a="30" data-t="40" data-name="Applied Science" data-room="SJT-401" aria-pressed="false">Applied Sci.</button>
+        </div>
+        <div class="readout">
+          <div class="pc" id="pc" aria-live="polite">87<sup>%</sup></div>
+          <div class="what"><b id="what">7 skips left</b><span id="ratio">33 of 38 classes</span></div>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="meter"></i><u></u></div>
+        <div class="history" id="history" aria-hidden="true"></div>
+        <div class="actions">
+          <button type="button" class="go" id="attend">Attend +1</button>
+          <button type="button" id="miss">Skip +1</button>
+          <button type="button" class="reset" id="reset" aria-label="Start over"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
+        </div>
+        <div class="preview"><div class="toast"><div class="ic"><svg><use href="#mark"/></svg></div><b id="nt">Calculus · 7 skips left</b><time>now</time><span id="nb">87% · 33/38</span></div></div>
+      </div>
+
+      <div class="facts">
+        <ul>
+          <li data-reveal><b>A</b><div><strong>Skips, per course</strong><span>Theory and lab counted apart, worst first, with the classes you marked yourself counted straight away.</span></div></li>
+          <li data-reveal style="--d:.08s"><b>B</b><div><strong>A leave planner</strong><span>Pick the days you'll be away and see what they do to every course before you go.</span></div></li>
+          <li data-reveal style="--d:.16s"><b>C</b><div><strong>A calculator for anything</strong><span>Add classes you'll attend or miss and watch the number move.</span></div></li>
+          <li data-reveal style="--d:.24s"><b>D</b><div><strong>Marked wrong?</strong><span>Flag a class and larpVIT tells you when VTOP fixes it.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== developer options ============================== -->
+<section class="sec" id="devmode">
+  <div class="wrap dev" id="dev">
+    <div>
+      <div class="kicker" data-reveal><b>02</b> Developer options</div>
+      <h2 class="split" style="margin-top:26px">Developer options on. <em>Still opens.</em></h2>
+      <p class="lede" data-reveal style="margin-top:28px">Plenty of VTOP apps refuse to start while developer options are switched on. larpVIT doesn't check, so there's nothing to turn off first.</p>
+      <div class="switchrow" role="switch" aria-checked="false" tabindex="0" id="devswitch" data-reveal>
+        <div><strong>Developer options</strong><small>Try flipping it</small></div>
+        <div class="sw" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="duo" data-reveal>
+      <figure class="other">
+        <figcaption>Another app</figcaption>
+        <div class="phone"><div class="scr">
+          <div class="fake"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="scrim"></div>
+          <div class="dialog"><b>Developer options are on</b><p>Turn off developer options in Settings to keep using this app.</p><span>CLOSE APP</span></div>
+        </div></div>
+      </figure>
+      <figure class="ours">
+        <figcaption>larpVIT</figcaption>
+        <div class="phone"><div class="scr">
+          <img src="img/p-dark-today.jpg" alt="larpVIT's Today screen, open" loading="lazy" width="720" height="1600">
+          <div class="launch"><svg aria-hidden="true"><use href="#mark"/></svg></div>
+        </div></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== assignments ============================== -->
+<section class="story" id="assignments">
+  <div class="pin">
+    <div class="wrap">
+      <div class="intro">
+        <div class="kicker"><b>03</b> Assignments</div>
+        <h2 style="margin-top:22px">Paper to VTOP, <em>without leaving the app.</em></h2>
+        <ol class="steps" id="steps">
+          <li class="on"><b>01</b><strong>Scan</strong><p>Hit Scan on the assignment and photograph your pages, as many as it takes.</p></li>
+          <li><b>02</b><strong>Straighten</strong><p>Each page is found, cropped, flattened and cleaned up so the writing stays crisp.</p></li>
+          <li><b>03</b><strong>One PDF</strong><p>Every page, in order, in a single file named for the assignment.</p></li>
+          <li><b>04</b><strong>Under 4 MB</strong><p>Compressed until it fits VTOP's limit. Sharp first, smaller only if it has to be.</p></li>
+          <li><b>05</b><strong>Uploaded</strong><p>Sent straight to VTOP, and the deadline shows as submitted.</p></li>
+        </ol>
+        <div class="progress"><i id="sprog"></i></div>
+      </div>
+      <div class="scan" aria-hidden="true">
+        <div class="phone"><div class="scr" id="scan">
+          <div class="bar"><span>DRAWING WORKBOOK</span><b id="pagecount">PAGE 1</b></div>
+          <div class="view">
+            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+            <div class="page" id="pg3"><i class="h"></i><i></i><i></i><i></i><div class="fig"></div><i></i><i></i><i></i></div>
+            <div class="page" id="pg2"><i class="h"></i><i></i><i></i><i></i><i></i><i></i><div class="fig"></div><i></i></div>
+            <div class="page" id="pg1"><i class="h"></i><i></i><i></i><div class="fig"></div><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="pdf" id="pdf"><div class="doc"><div><b>Drawing Workbook</b><small>3 PAGES · APPLIED SCIENCE</small></div></div></div>
+          <div class="size" id="size"><div class="num"><b id="mb" class="big">11.8 MB</b><span>VTOP takes 4 MB</span></div><div class="track"><i id="mbbar"></i><u></u></div></div>
+          <div class="shots" id="shots"><i></i><i></i><i></i></div>
+          <div class="shutter" id="shutter"></div>
+          <div class="flash" id="flash"></div>
+          <div class="done" id="done"><img src="img/p-dark-tasks.jpg" alt="" loading="lazy" width="720" height="1600"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg></div></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== notifications ============================== -->
+<section class="sec" id="notify">
+  <div class="wrap notif">
+    <div>
+      <div class="kicker" data-reveal><b>04</b> Notifications</div>
+      <h2 class="split" style="margin-top:26px">Just the <em>number.</em></h2>
+      <p class="lede" data-reveal style="margin-top:28px">No paragraphs. The course in the title and the figure underneath, so one glance at your lock screen is enough.</p>
+      <div class="chips" data-reveal><span>Attendance</span><span>Deadlines</span><span>Exams and seats</span><span>New marks</span><span>Meals</span><span>Registration</span><span>Circulars</span><span>Before class</span></div>
+    </div>
+    <div class="lock phone" id="lock" aria-label="A lock screen with larpVIT notifications">
+      <div class="scr">
+        <div class="clock"><span>Friday 11 December</span><b>9:41</b></div>
+        <div class="stack" id="stack">
+          <div class="toast"><div class="ic"><svg><use href="#mark"/></svg></div><b>Calculus · 08:00</b><time>now</time><span>MB-210 · 87% · 7 skips left</span></div>
+          <div class="toast"><div class="ic"><svg><use href="#mark"/></svg></div><b>CAT2 tomorrow · Calculus</b><time>1h</time><span>09:30 · SJT-401 · Seat 14</span></div>
+          <div class="toast"><div class="ic"><svg><use href="#mark"/></svg></div><b>Technical English · Quiz 2</b><time>2h</time><span>9/10</span></div>
+          <div class="toast"><div class="ic"><svg><use href="#mark"/></svg></div><b>Applied Science · 1 skip left</b><time>3h</time><span>77% · 31/40</span></div>
+          <div class="toast"><div class="ic"><svg><use href="#mark"/></svg></div><b>Dinner · 19:00</b><time>5h</time><span>Chapathi · Yellow Dhal · Sambar Idly</span></div>
+          <div class="toast"><div class="ic"><svg><use href="#mark"/></svg></div><b>Registration at 10:00</b><time>1d</time><span>Winter 26-27</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== map ============================== -->
+<section class="mapsec" id="map" aria-label="The campus map">
+  <canvas id="campus" aria-label="A 3D map of VIT Vellore's campus. Drag to turn it." role="img"></canvas>
+  <div class="maphint" id="maphint">Drag to turn</div>
+  <div class="over">
+    <div>
+      <div class="kicker"><b>05</b> Campus</div>
+      <h2 style="margin-top:22px">The whole campus, <em>in 3D.</em></h2>
+      <p class="lede">Every block and every spot, floor plans for TT, SJT and PRP, and walking routes to your next class. It ships inside the app, so it works with no signal.</p>
+    </div>
+    <div class="bottom">
+      <div class="stats">
+        <div><b data-count="154">0</b><span>Blocks</span></div>
+        <div><b data-count="350" data-plus>0</b><span>Spots</span></div>
+        <div><b data-count="3">0</b><span>Floor plans</span></div>
+        <div><b>0<small style="font-size:.5em"> MB</small></b><span>To download</span></div>
+      </div>
+      <div class="fly" id="fly">
+        <button type="button" data-q="Main Building">Main Building</button>
+        <button type="button" data-q="Technology Tower">TT</button>
+        <button type="button" data-q="Silver Jubilee Tower">SJT</button>
+        <button type="button" data-q="EV Periyar Library">Library</button>
+        <button type="button" data-q="Mother Teresa">Hostels</button>
+        <button type="button" data-q="">Whole campus</button>
+      </div>
+    </div>
+  </div>
+  <div class="credit">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> · campus map by <a href="https://www.linkedin.com/in/jemankalita/" rel="noopener">Jeman</a></div>
+</section>
+
+<!-- ============================== screens ============================== -->
+<section class="sec screens" id="screens">
+  <div class="wrap">
+    <div class="sec-head split2">
+      <div>
+        <div class="kicker" data-reveal><b>06</b> Everywhere</div>
+        <h2 class="split" style="margin-top:26px">Your phone. <em>Your desk.</em></h2>
+      </div>
+      <p class="lede" data-reveal>The same app on Android, iPhone, Windows, Mac and Linux, with the same data and the same look. Day or night.</p>
+    </div>
+    <div class="controls" data-reveal>
+      <div class="tabs" role="tablist" aria-label="Screens" id="tabs">
+        <span class="pill" aria-hidden="true"></span>
+        <button type="button" role="tab" aria-selected="true" data-k="today">Today</button>
+        <button type="button" role="tab" aria-selected="false" data-k="attendance">Attendance</button>
+        <button type="button" role="tab" aria-selected="false" data-k="week">Week</button>
+        <button type="button" role="tab" aria-selected="false" data-k="grades">Grades</button>
+        <button type="button" role="tab" aria-selected="false" data-k="mess">Mess</button>
+        <button type="button" role="tab" aria-selected="false" data-k="map">Map</button>
+        <span class="bar" aria-hidden="true" id="tabbar"></span>
+      </div>
+      <button type="button" class="daynight" role="switch" aria-checked="false" id="daynight"><span>Night</span><span class="sw" aria-hidden="true"></span><span>Day</span></button>
+    </div>
+    <div class="desk" data-reveal>
+      <div class="laptop"><div class="screen"><div class="swap" id="dswap"><img src="img/d-dark-home.jpg" alt="larpVIT on a computer: Today" loading="lazy" width="1800" height="1125"></div></div><div class="base"></div></div>
+      <div class="phone"><div class="swap" id="pswap"><img src="img/p-dark-today.jpg" alt="larpVIT on a phone: Today" loading="lazy" width="720" height="1600"></div></div>
+    </div>
+    <div class="caption" aria-live="polite"><b id="cap-t">Today</b><span id="cap-s">Your attendance, the next class, what's due and how long until CAT2.</span></div>
+  </div>
+</section>
+
+<!-- ============================== bento ============================== -->
+<section class="sec" id="more" style="padding-top:clamp(60px,8vw,120px)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker" data-reveal><b>07</b> And the rest</div>
+      <h2 class="split">Everything VTOP hides <em>three menus deep.</em></h2>
+    </div>
+    <div class="bento">
+      <article class="tile t-week" data-reveal>
+        <span class="tag">Week</span>
+        <div class="shot"><img src="img/p-dark-grid.jpg" alt="The week grid on a phone" loading="lazy" width="720" height="1600"></div>
+        <div class="text"><h3>Day, grid and month.</h3><p>Your timetable three ways, with holidays and exams on the month. Try skip mode on a day before you miss it.</p></div>
+      </article>
+      <article class="tile t-exam" data-reveal style="--d:.06s">
+        <span class="tag">Exams</span>
+        <div class="count"><b data-count="9">0</b><span>DAYS TO CAT2</span></div>
+        <div class="seat"><span>SUN 20 DEC</span><span>09:30</span><span>SJT-401</span><span>SEAT 14</span></div>
+        <h3>Your seat, before you get there.</h3><p>Venue, time and seat number for every exam, with a countdown on Today.</p>
+      </article>
+      <article class="tile t-gpa" data-reveal>
+        <span class="tag">Marks and grades</span>
+        <div class="big"><span data-count="8.71" data-dec="2">0.00</span><small>CGPA · 23 CREDITS</small></div>
+        <h3>Plan the semester.</h3><p>Every mark as it lands, and the grades you need for the CGPA you want.</p>
+      </article>
+      <article class="tile t-mascot" data-reveal style="--d:.06s">
+        <span class="tag">Mascot</span>
+        <div class="face" id="face" aria-label="A larpVIT mascot" role="img"></div>
+        <h3>A face that's yours.</h3><p>Heads, hair, hats, outfits, colours and print styles, drawn the same on every device.</p>
+        <button type="button" id="shuffle">Shuffle</button>
+      </article>
+      <article class="tile t-mess" data-reveal style="--d:.12s">
+        <span class="tag">Mess</span>
+        <div class="meals"><div><b>07:00</b><span>Breakfast</span></div><div class="now"><b>12:30</b><span>Lunch · now</span></div><div><b>16:30</b><span>Snacks</span></div><div><b>19:00</b><span>Dinner</span></div></div>
+        <h3>What's for lunch.</h3><p>The week's menu with each meal's hours, and a reminder before you go.</p>
+      </article>
+      <article class="tile t-notes" data-reveal>
+        <span class="tag">Class notes</span>
+        <div class="pts"><div><i></i>Bring the drawing kit<small>APPLIED SCI · WED</small></div><div><i></i>Unit 3 is in CAT2<small>CALCULUS · FRI</small></div><div><i></i>Lab record photo<small>PROG. BASICS · LAB</small></div></div>
+        <h3>A line, a photo or a file, in any class.</h3><p>Points become reminders. Share a course's notes as one PDF.</p>
+      </article>
+      <article class="tile t-leave" data-reveal style="--d:.06s" id="leave">
+        <span class="tag">Leave planner<span class="more"> · tap the days you'll be away</span></span>
+        <div class="days" id="days">
+          <button type="button" aria-pressed="false" data-d="0"><span>14<small>MON</small></span></button>
+          <button type="button" aria-pressed="false" data-d="1"><span>15<small>TUE</small></span></button>
+          <button type="button" aria-pressed="false" data-d="2"><span>16<small>WED</small></span></button>
+          <button type="button" aria-pressed="false" data-d="3"><span>17<small>THU</small></span></button>
+          <button type="button" aria-pressed="false" data-d="4"><span>18<small>FRI</small></span></button>
+          <button type="button" aria-pressed="false" data-d="5"><span>19<small>SAT</small></span></button>
+          <button type="button" aria-pressed="false" data-d="6"><span>20<small>SUN</small></span></button>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="text"><h3>See the damage before you go home.</h3><p>Pick the days and every course shows where it lands.</p></div>
+      </article>
+      <article class="tile t-themes" data-reveal>
+        <span class="tag">Look</span>
+        <div class="modes" aria-hidden="true"><span><i></i><i></i></span><span><i></i><i></i></span></div>
+        <div class="sw8" id="accents" role="group" aria-label="Accent colour">
+          <button type="button" aria-pressed="true" style="--c:#d44a3f" data-c="#d44a3f" data-c2="#b77167" aria-label="Red"></button>
+          <button type="button" aria-pressed="false" style="--c:#4f7cc9" data-c="#4f7cc9" data-c2="#7d8fae" aria-label="Blue"></button>
+          <button type="button" aria-pressed="false" style="--c:#5f9a62" data-c="#5f9a62" data-c2="#869e7f" aria-label="Green"></button>
+          <button type="button" aria-pressed="false" style="--c:#d39b3c" data-c="#d39b3c" data-c2="#b59a6c" aria-label="Amber"></button>
+          <button type="button" aria-pressed="false" style="--c:#9b6bc4" data-c="#9b6bc4" data-c2="#9d88b0" aria-label="Violet"></button>
+        </div>
+        <h3>Day, night and your colour.</h3><p>Two inks, an accent you pick, bigger text and higher contrast. Go on, tap one: this page follows.</p>
+      </article>
+      <article class="tile t-update" data-reveal style="--d:.06s">
+        <span class="tag">Updates</span>
+        <div class="ring" aria-hidden="true"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" fill="none" stroke="var(--line2)" stroke-width="3"/><path d="M35 7a28 28 0 0 1 28 28" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/></svg></div>
+        <h3>Updates itself.</h3><p>After the first install, new versions arrive on their own.</p>
+      </article>
+      <article class="tile t-names" data-reveal style="--d:.12s">
+        <span class="tag">Course names</span>
+        <div class="codes"><div>Operating Systems<b>OS</b></div><div>Technical English<b>TE</b></div><div>Calculus<b>CAL</b></div></div>
+        <h3>Names you'd use.</h3><p>Short names from the words that matter.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== privacy ============================== -->
+<section class="sec" id="private" style="padding-top:clamp(40px,6vw,90px)">
+  <div class="wrap priv">
+    <div>
+      <div class="kicker" data-reveal><b>08</b> Privacy</div>
+      <h2 class="split" style="margin-top:26px">Your password <em>stays with you.</em></h2>
+      <p class="lede" data-reveal style="margin-top:28px">larpVIT signs in to VTOP straight from your device. There's no larpVIT server in between, nothing to sign up for and no analytics.</p>
+      <ul>
+        <li data-reveal><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><strong>Kept locked.</strong> In Android Keystore on your phone, and the system keychain on a computer.</span></li>
+        <li data-reveal style="--d:.06s"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span><strong>Open source.</strong> Apache-2.0, every line on GitHub for anyone to read.</span></li>
+        <li data-reveal style="--d:.12s"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span><strong>Not VIT's.</strong> Made by a student, not affiliated with VIT.</span></li>
+      </ul>
+    </div>
+    <div class="wire" data-reveal aria-hidden="true">
+      <svg viewBox="0 0 460 400" id="wire">
+        <path class="dash" d="M120 300 C 140 140, 200 110, 230 110"/>
+        <path class="dash" d="M340 300 C 320 140, 260 110, 230 110"/>
+        <path class="line" id="wpath" d="M150 318 L 310 318"/>
+        <circle class="packet" r="5"><animateMotion dur="1.8s" repeatCount="indefinite" path="M150 318 L 310 318"/></circle>
+        <circle class="packet" r="5" opacity=".6"><animateMotion dur="1.8s" begin=".9s" repeatCount="indefinite" path="M310 318 L 150 318"/></circle>
+        <g class="node none"><rect x="150" y="70" width="160" height="78" rx="16"/><text x="230" y="104" text-anchor="middle">larpVIT's server</text><text class="sub" x="230" y="128" text-anchor="middle">THERE ISN'T ONE</text></g>
+        <line class="x" x1="212" y1="92" x2="248" y2="126" opacity="0"/>
+        <g class="node"><rect x="30" y="278" width="120" height="80" rx="16"/><text x="90" y="314" text-anchor="middle">Your phone</text><text class="sub" x="90" y="336" text-anchor="middle">OR COMPUTER</text></g>
+        <g class="node"><rect x="310" y="278" width="120" height="80" rx="16"/><text x="370" y="314" text-anchor="middle">VTOP</text><text class="sub" x="370" y="336" text-anchor="middle">VTOP.VIT.AC.IN</text></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== download ============================== -->
+<section class="sec cream sheet" id="download">
+  <div class="wrap">
+    <div class="dl-top">
+      <div>
+        <div class="kicker" data-reveal><b>09</b> Download</div>
+        <h2 class="split" style="margin-top:26px">Get <span class="reg" data-ink="larpVIT.">larp<em>VIT.</em></span></h2>
+        <p class="lede" data-reveal style="margin-top:24px">Free, with no account. After the first install it keeps itself up to date.</p>
+      </div>
+      <a class="btn solid" id="main-dl" href="https://github.com/larpvit/larpvit-app/releases/latest" data-reveal><svg aria-hidden="true"><use href="#i-down"/></svg><span>Download</span><small></small></a>
+    </div>
+    <div class="dls" id="dls">
+      <a class="dl" data-os="android" data-k="apk" href="https://github.com/larpvit/larpvit-app/releases/latest" data-reveal><span class="os"><svg><use href="#os-android"/></svg></span><strong>Android</strong><span class="sz"><b></b><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></span><small>Android 8 or later · APK</small></a>
+      <a class="dl" data-os="ios" data-k="ipa" href="https://github.com/larpvit/larpvit-app/releases/latest" data-reveal style="--d:.04s"><span class="os"><svg><use href="#os-iphone"/></svg></span><strong>iPhone</strong><span class="sz"><b></b><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></span><small>Unsigned IPA · sideload with AltStore or SideStore</small></a>
+      <a class="dl" data-os="windows" data-k="exe" href="https://github.com/larpvit/larpvit-app/releases/latest" data-reveal style="--d:.08s"><span class="os"><svg><use href="#os-windows"/></svg></span><strong>Windows</strong><span class="sz"><b></b><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></span><small>Windows 10 or 11 · installer</small></a>
+      <a class="dl" data-os="mac" data-k="dmg" href="https://github.com/larpvit/larpvit-app/releases/latest" data-reveal><span class="os"><svg><use href="#os-apple"/></svg></span><strong>macOS</strong><span class="sz"><b></b><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></span><small>Apple silicon and Intel · not notarised yet</small></a>
+      <a class="dl" data-os="linux" data-k="appimage" href="https://github.com/larpvit/larpvit-app/releases/latest" data-reveal style="--d:.04s"><span class="os"><svg><use href="#os-linux"/></svg></span><strong>Linux</strong><span class="sz"><b></b><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></span><small>AppImage · any recent distribution</small></a>
+      <a class="dl" data-os="linux-deb" data-k="deb" href="https://github.com/larpvit/larpvit-app/releases/latest" data-reveal style="--d:.08s"><span class="os"><svg><use href="#os-linux"/></svg></span><strong>Debian and Ubuntu</strong><span class="sz"><b></b><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></span><small>.deb package</small></a>
+    </div>
+    <div class="dl-note" data-reveal><span data-version>Latest release</span><a href="https://github.com/larpvit/larpvit-app/blob/main/CHANGELOG.md" rel="noopener">What's new</a><a href="https://github.com/larpvit/larpvit-app/releases" rel="noopener">Every release</a><a href="https://github.com/larpvit/larpvit-app" rel="noopener">Source code</a></div>
+  </div>
+</section>
+
+<!-- ============================== faq ============================== -->
+<section class="sec cream" id="faq" style="padding-top:0">
+  <div class="wrap faq">
+    <div>
+      <div class="kicker" data-reveal><b>10</b> Questions</div>
+      <h2 class="split" style="margin-top:26px">Asked <em>a lot.</em></h2>
+    </div>
+    <div>
+      <details><summary>Is it safe to give it my VTOP password?</summary><div class="ans"><p>It only ever goes to VTOP, straight from your device. It's kept in Android Keystore or your computer's keychain, never on a server, and the code is public so anyone can check.</p></div></details>
+      <details><summary>Is this an official VIT app?</summary><div class="ans"><p>No. larpVIT is made by a student and isn't affiliated with VIT. It reads the same pages VTOP shows you.</p></div></details>
+      <details><summary>Does it really work with developer options on?</summary><div class="ans"><p>Yes. It doesn't look at developer options at all, so you can leave them on.</p></div></details>
+      <details><summary>How do I put it on an iPhone?</summary><div class="ans"><p>The iPhone build is unsigned. Download the IPA and install it with AltStore or SideStore. With a free Apple ID they ask you to refresh it every 7 days.</p></div></details>
+      <details><summary>My Mac says the app can't be opened.</summary><div class="ans"><p>The Mac build isn't notarised yet. Right-click larpVIT in Applications and choose Open. If it says the app is damaged, run <code>xattr -cr /Applications/larpVIT.app</code> in Terminal, then open it again.</p></div></details>
+      <details><summary>Android warns me about installing it.</summary><div class="ans"><p>Android warns about every app from outside the Play Store. Allow installs from your browser or files app, and if Play Protect asks, choose More details, then Install anyway.</p></div></details>
+      <details><summary>Does it work offline?</summary><div class="ans"><p>The map, the floor plans and everything from your last sync open without a connection. Fresh attendance and marks need VTOP to be reachable.</p></div></details>
+      <details><summary>Something's broken, or I want a feature.</summary><div class="ans"><p>Open an issue on <a href="https://github.com/larpvit/larpvit-app/issues" rel="noopener" style="text-decoration:underline">GitHub</a> with what you tapped and what happened. Ideas are welcome there too.</p></div></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================== footer ============================== -->
+<footer>
+  <div class="wrap">
+    <div class="cta-end">
+      <h2 class="split">Stop fighting <em>VTOP.</em></h2>
+      <div class="ctas" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center" data-reveal>
+        <a class="btn solid" href="#download"><svg aria-hidden="true"><use href="#i-down"/></svg><span>Download larpVIT</span></a>
+        <a class="btn ghost" href="https://github.com/larpvit/larpvit-app" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg><span>Star it on GitHub</span></a>
+      </div>
+    </div>
+    <div class="giant" id="giant" aria-hidden="true"><span style="--i:0">l</span><span style="--i:1">a</span><span style="--i:2">r</span><span style="--i:3">p</span><span class="v" style="--i:4">V</span><span class="v" style="--i:5">I</span><span class="v" style="--i:6">T</span></div>
+    <div class="foot">
+      <span>larpVIT · free and open source · not affiliated with VIT</span>
+      <nav aria-label="Links"><a href="https://github.com/larpvit/larpvit-app" rel="noopener">GitHub</a><a href="https://github.com/larpvit/larpvit-app/releases" rel="noopener">Releases</a><a href="https://github.com/larpvit/larpvit-app/blob/main/CHANGELOG.md" rel="noopener">Changelog</a><a href="https://github.com/larpvit/larpvit-app/issues" rel="noopener">Report a bug</a></nav>
+      <p class="cred">Campus map by <a href="https://www.linkedin.com/in/jemankalita/" rel="noopener">Jeman</a> (MIT) · indoor plans from Atlas by VinnovateIT · map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors · Syne Mono (OFL) · larpVIT is <a href="https://github.com/larpvit/larpvit-app/blob/main/LICENSE" rel="noopener">Apache-2.0</a></p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/mascot.js" defer></script>
+<script src="js/campus.js" defer></script>
+<script src="js/site.js" defer></script>
+</body>
+</html>

@@ -115,13 +115,9 @@ addEventListener("resize", () => requestAnimationFrame(tick));
   setTimeout(go, 120);
 }
 {
-  const stage = $("#stage"), tilt = $("#stage .tilt");
-  onScroll.push(() => {
-    const r = stage.getBoundingClientRect();
-    const vh = innerHeight;
-    const lean = still ? 0 : clamp((r.top - vh * 0.1) / (vh * 0.55));
-    tilt.style.setProperty("--lean", lean.toFixed(4));
-  });
+  // The phone rises a little faster than the page as you leave.
+  const stage = $("#stage");
+  onScroll.push(() => { if (!still) stage.style.setProperty("--rise", `${(-Math.min(scrollY, innerHeight) * 0.12).toFixed(1)}px`); });
   // The phone's notifications, one after another.
   const toasts = $$("#toasts .toast");
   toasts.forEach((t, i) => setTimeout(() => t.classList.add("in"), still ? 0 : 1300 + i * 650));

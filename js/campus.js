@@ -1,11 +1,97 @@
-// The campus in 2.5D on a canvas: the same data and drawing as the app's map (OpenStreetMap
-// data and Jeman's campus map), cut down for a page. It turns slowly on its own until you
-// take it: drag to turn and tilt, pinch or Ctrl + scroll to zoom.
+// Interactive preview of the app's offline campus. Geometry is baked once by
+// tools/bake-preview.cjs. One camera drives both the GPU and the label overlay.
 "use strict";
-
 const Campus = (() => {
-  const TOWERS = /\b(SJT|Silver Jubilee|Technology Tower|TT|SMV|Visvesvaraya|GDN|Naidu|MGB|Mahatma Gandhi|CDMM)\b/i;
-  const HALLS = /\b[A-Z] Block\b|Hostel/i;
+  async function load(base = "data/") {
+    const get = async name => {
+      const r = await fetch(base + "preview." + name);
+      if (!r.ok) throw Error("Missing campus preview");
+      return r;
+    };
+    const [map, bytes] = await Promise.all([
+      get("json").then(r => r.json()),
+      get("bin").then(r => new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()),
+    ]);
+    const points = map.solids.flatMap(b => b.shape);
+    const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+    map.bounds = { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+    map.bytes = bytes;
+    return map;
+  }
+
+  function renderer(layer, map) {
+    const gl = layer.getContext("webgl", { alpha: false, antialias: true, powerPreference: "low-power" });
+    if (!gl) throw Error("WebGL unavailable");
+    const program = gl.createProgram();
+    function shader(type, code) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, code);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(program, s);
+      gl.deleteShader(s);
+    }
+    shader(gl.VERTEX_SHADER, `
+      attribute vec3 point;
+      attribute vec4 paint;
+      uniform vec4 camera;
+      uniform vec4 view;
+      uniform float selected;
+      varying lowp vec3 color;
+      void main() {
+        vec3 p = point / 16.0;
+        vec2 v = p.xy - camera.xy;
+        float x = dot(v, vec2(camera.z, -camera.w));
+        float y = dot(v, camera.wz);
+        gl_Position = vec4(x * view.x, (y * view.z + p.z * view.w) * view.y,
+                           (y * view.w - p.z * view.z) / 4000.0, 1.);
+        color = mix(paint.rgb, vec3(.86,.27,.21), abs(paint.w*255. - selected) < .5 ? .53 : 0.);
+      }`);
+    shader(gl.FRAGMENT_SHADER, `
+      varying lowp vec3 color;
+      void main() { gl_FragColor = vec4(color,1.); }`);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, map.bytes, gl.STATIC_DRAW);
+    const attr = (name, n, type, offset) => {
+      const i = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, n, type, offset !== 0, 10, offset);
+    };
+    attr("point", 3, gl.SHORT, 0);
+    attr("paint", 4, gl.UNSIGNED_BYTE, 6);
+    const uniform = name => gl.getUniformLocation(program, name);
+    const camera = uniform("camera"), view = uniform("view"), selected = uniform("selected");
+    gl.clearColor(.043,.047,.055,1);
+    gl.depthFunc(gl.LEQUAL);
+    return (cam, w, h, picked) => {
+      const c = Math.cos(cam.rot), s = Math.sin(cam.rot), sy = 1 - .4*cam.tilt, lift = .85*cam.tilt;
+      gl.viewport(0, 0, layer.width, layer.height);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform4f(camera, cam.x, cam.y, c, s);
+      gl.uniform4f(view, 2*cam.scale/w, 2*cam.scale/h, sy, lift);
+      gl.uniform1f(selected, picked?.id ?? -1);
+      gl.disable(gl.DEPTH_TEST);
+      gl.drawArrays(gl.TRIANGLES, 0, map.ground);
+      gl.enable(gl.DEPTH_TEST);
+      // Merge consecutive visible ranges so an overview is a single building draw.
+      let start = 0, count = 0;
+      for (const b of map.solids) {
+        const x = b.cx - cam.x, y = b.cy - cam.y;
+        if (Math.abs(x*c-y*s) > w/(2*cam.scale)+b.r ||
+            Math.abs(x*s+y*c) * sy > h/(2*cam.scale)+b.r+b.height) continue;
+        if (start + count !== b.start) {
+          if (count) gl.drawArrays(gl.TRIANGLES, start, count);
+          start = b.start;
+          count = 0;
+        }
+        count += b.count;
+      }
+      if (count) gl.drawArrays(gl.TRIANGLES, start, count);
+    };
+  }
 
   function inRing(ring, x, y) {
     let inside = false;
@@ -15,87 +101,18 @@ const Campus = (() => {
     }
     return inside;
   }
-  function ringArea(r) {
-    let a = 0;
-    for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1]);
-    return Math.abs(a / 2);
-  }
-  function guessStoreys(name, cat, inside, area) {
-    const cats = new Set([cat, ...inside.map((p) => p.cat)]);
-    if (TOWERS.test([name, ...inside.map((p) => p.name)].join(" "))) return 8;
-    if (cats.has("hostel") || HALLS.test(name)) return area > 600 ? 10 : 6;
-    if (cats.has("academic") || cats.has("lecture")) return area > 1500 ? 6 : 4;
-    if (["canteen", "shop", "atm", "laundry"].some((c) => cats.has(c))) return area > 800 ? 2 : 1;
-    return area > 3000 ? 4 : area > 1200 ? 3 : area > 300 ? 2 : 1;
-  }
-
-  function build(campus, geo) {
-    const [lon0, lat0] = campus.meta.center;
-    const kx = 111320 * Math.cos((lat0 * Math.PI) / 180), ky = 110574;
-    const X = (lon) => (lon - lon0) * kx, Y = (lat) => (lat - lat0) * ky;
-    const shape = (ring) => ring.map(([a, b]) => [X(a), Y(b)]);
-    const polys = (layer) => (geo[layer]?.features || []).flatMap((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : []).map((rings) => ({ rings: rings.map(shape), props: f.properties || {} })));
-    const lines = (layer) => (geo[layer]?.features || []).flatMap((f) => (f.geometry.type === "LineString" ? [f.geometry.coordinates] : f.geometry.type === "MultiLineString" ? f.geometry.coordinates : []).map((l) => ({ line: shape(l), props: f.properties || {} })));
-    const seen = new Set();
-    const spots = [...campus.pois, ...(campus.places?.items || [])].filter((p) => p.lat != null && p.lon != null && p.name && !seen.has(p.id) && seen.add(p.id)).map((p) => ({ name: p.name, cat: p.cat, x: X(p.lon), y: Y(p.lat) }));
-    const blocks = (campus.prp?.blocks || []).map((b) => ({ ...b, shape: shape(b.ring) }));
-    const storeys = (b) => {
-      if (b.props.construction) return 1;
-      if (b.props.levels > 0) return b.props.levels;
-      const ring = b.rings[0];
-      return guessStoreys(b.props.name || "", b.props.cat || "", spots.filter((p) => inRing(ring, p.x, p.y)), ringArea(ring));
-    };
-    const solids = [
-      ...polys("buildings").filter((b) => b.rings[0].length && !(blocks.length && b.props.cat === "prp")).map((b) => ({ shape: b.rings[0], holes: b.rings.slice(1), name: b.props.name || "", cat: b.props.cat, height: storeys(b) * 3.3 })),
-      ...blocks.map((b) => ({ shape: b.shape, holes: [], name: b.name || "", cat: "prp", height: Math.max(1, b.floors?.length || 0) * 3.3 })),
-    ];
-    for (const s of solids) {
-      const n = s.shape.length;
-      s.cx = s.shape.reduce((t, p) => t + p[0], 0) / n;
-      s.cy = s.shape.reduce((t, p) => t + p[1], 0) / n;
-      s.area = ringArea(s.shape);
-    }
-    const green = polys("green");
-    const trees = [];
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (const g of green) {
-      const kind = g.props.kind;
-      if (kind !== "wood" && kind !== "scrub" && kind !== "forest") continue;
-      const ring = g.rings[0];
-      const step = kind === "scrub" ? 12 : 7.5;
-      const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
-      for (let y = Math.min(...ys); y < Math.max(...ys); y += step) for (let x = Math.min(...xs); x < Math.max(...xs); x += step) {
-        const tx = x + (rnd() - 0.5) * step * 0.8, ty = y + (rnd() - 0.5) * step * 0.8;
-        if (!inRing(ring, tx, ty) || solids.some((b) => Math.abs(b.cx - tx) < 80 && Math.abs(b.cy - ty) < 80 && inRing(b.shape, tx, ty))) continue;
-        trees.push([tx, ty, kind === "scrub" ? 1.9 + rnd() * 1.2 : 2.8 + rnd() * 1.8]);
-      }
-    }
-    const all = solids.flatMap((s) => s.shape);
-    return {
-      solids, trees, green, spots,
-      water: polys("water"), boundary: polys("boundary"), roads: lines("roads"), paths: lines("paths"), walls: lines("wall"), rail: lines("rail"),
-      bounds: { minX: Math.min(...all.map((p) => p[0])), maxX: Math.max(...all.map((p) => p[0])), minY: Math.min(...all.map((p) => p[1])), maxY: Math.max(...all.map((p) => p[1])) },
-      spotCount: spots.length,
-    };
-  }
-
-  const C = {
-    outside: "#0B0C0E", land: "#15171A", grass: "#1A2A1D", wood: "#14231A", water: "#123039", shore: "#2C5C68", road: "#2B2D32", casing: "#08090A",
-    footway: "#6B5547", railInk: "#4A4A4D", roof: "#2D2F34", roofClass: "#36383E", paint: "#3A352C", wallLit: "#3B3D43", wallShade: "#1C1D21",
-    windowInk: "#F0C674", edge: "#4C4E55", crown: "#2A4628", crownLit: "#3B5F35", shadow: "rgba(0,0,0,.5)", ink: "#ECEAE4",
-  };
-
   function mount(canvas, map, opts = {}) {
+    const layer = document.createElement("canvas");
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.pointerEvents = "none";
+    let render = renderer(layer, map);
+    canvas.before(layer);
     const ctx = canvas.getContext("2d");
     let w = 1, h = 1, ratio = 1;
     const cam = { x: 0, y: 0, scale: 0.4, rot: -0.5, tilt: 1 };
-    let running = false, visible = false, raf = 0, last = 0;
-    let orbit = 1; // 1 = turning on its own, 0 = held
-    let idleAt = 0;
+    let visible = false, lost = false, reduced = false, raf = 0, last = 0;
     let flight = null;
     let picked = null;
-    const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--red").trim() || "#d44a3f";
 
     const sq = () => 1 - 0.4 * cam.tilt, lift = () => 0.85 * cam.tilt;
     const px = (x, y) => { const dx = x - cam.x, dy = y - cam.y; return w / 2 + (dx * Math.cos(cam.rot) - dy * Math.sin(cam.rot)) * cam.scale; };
@@ -109,191 +126,46 @@ const Campus = (() => {
     const clampScale = (v) => Math.min(6, Math.max(fitScale() * 0.6, v));
     const home = () => ({ x: (B.minX + B.maxX) / 2, y: (B.minY + B.maxY) / 2 - 40, scale: fitScale() });
 
-    const screens = new Map();
-    const dots = (color, cell = 4, r = 0.8) => {
-      const k = color + cell;
-      if (!screens.has(k)) {
-        const t = document.createElement("canvas");
-        t.width = t.height = cell * 2;
-        const x = t.getContext("2d");
-        x.fillStyle = color;
-        for (const [a, b] of [[0.5, 0.5], [1.5, 1.5]]) { x.beginPath(); x.arc(a * cell, b * cell, r, 0, 7); x.fill(); }
-        screens.set(k, ctx.createPattern(t, "repeat"));
-      }
-      return screens.get(k);
-    };
-    const mix = (a, b, t) => {
-      const p = (hx) => [1, 3, 5].map((i) => parseInt(hx.slice(i, i + 2), 16));
-      const [x, y] = [p(a), p(b)];
-      return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(",")})`;
-    };
-    const path = (ring, z = 0) => ring.forEach((p, i) => (i ? ctx.lineTo(px(p[0], p[1]), py(p[0], p[1], z)) : ctx.moveTo(px(p[0], p[1]), py(p[0], p[1], z))));
-
+    let topBottom, topWidth, bottomTop;
     function resize() {
       const r = canvas.getBoundingClientRect();
+      const lede = canvas.parentElement.querySelector('.lede').getBoundingClientRect();
+      topBottom = lede.bottom - r.top + 14;
+      topWidth = lede.right - r.left + 10;
+      bottomTop = canvas.parentElement.querySelector('.bottom').getBoundingClientRect().top - r.top - 12;
       ratio = Math.min(devicePixelRatio || 1, r.width < 700 ? 1.5 : 2);
       w = Math.max(1, r.width);
       h = Math.max(1, r.height);
-      canvas.width = Math.round(w * ratio);
-      canvas.height = Math.round(h * ratio);
-      if (!flight && orbit) Object.assign(cam, home());
-      draw();
+      canvas.width = layer.width = Math.round(w * ratio);
+      canvas.height = layer.height = Math.round(h * ratio);
+      if (!flight && !picked && !drag) Object.assign(cam, home());
+      start();
     }
+
 
     function draw() {
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.fillStyle = C.outside;
-      ctx.fillRect(0, 0, w, h);
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-      const fill = (list, color) => { ctx.fillStyle = color; ctx.beginPath(); for (const a of list) a.rings.forEach((r) => { path(r); ctx.closePath(); }); ctx.fill("evenodd"); };
-      fill(map.boundary, C.land);
-      fill(map.green.filter((g) => !/wood|scrub|forest/.test(g.props.kind || "")), C.grass);
-      fill(map.green.filter((g) => /wood|scrub|forest/.test(g.props.kind || "")), C.wood);
-      fill(map.water, C.water);
-      if (map.water.length) {
-        ctx.save();
-        ctx.beginPath();
-        for (const a of map.water) a.rings.forEach((r) => { path(r); ctx.closePath(); });
-        ctx.clip("evenodd");
-        ctx.globalAlpha = 0.22;
-        ctx.fillStyle = dots(C.shore, 5, 1);
-        ctx.fillRect(0, 0, w, h);
-        ctx.restore();
-        ctx.strokeStyle = C.shore;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        for (const a of map.water) a.rings.forEach((r) => { path(r); ctx.closePath(); });
-        ctx.stroke();
-      }
-      const stroke = (list, color, width, dash) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.beginPath(); for (const a of list) path(a.line); ctx.stroke(); ctx.setLineDash([]); };
-      stroke(map.walls, C.wallShade, 1);
-      stroke(map.rail, C.railInk, Math.max(2, cam.scale * 2.6));
-      if (cam.scale > 0.55) stroke(map.paths, C.footway, Math.max(0.8, cam.scale * 1.1), [Math.max(2, cam.scale * 2), Math.max(3, cam.scale * 3)]);
-      stroke(map.roads, C.casing, Math.max(2.6, cam.scale * 7.4));
-      stroke(map.roads, C.road, Math.max(1.4, cam.scale * 5.6));
-
-      const raised = cam.tilt > 0.02;
-      const onScreen = (b) => { const x = px(b.cx, b.cy), y = py(b.cx, b.cy), r = 260 * cam.scale; return x > -r && x < w + r && y > -r && y < h + r; };
-      if (raised) {
-        ctx.fillStyle = C.shadow;
-        ctx.beginPath();
-        for (const b of map.solids) {
-          if (!onScreen(b)) continue;
-          const k = b.height * 0.55 * cam.tilt;
-          b.shape.forEach((p, i) => (i ? ctx.lineTo(px(p[0] + k, p[1] + k * 0.6), py(p[0] + k, p[1] + k * 0.6)) : ctx.moveTo(px(p[0] + k, p[1] + k * 0.6), py(p[0] + k, p[1] + k * 0.6))));
-          ctx.closePath();
-        }
-        ctx.fill();
-      }
-      const depth = (x, y) => x * Math.sin(cam.rot) + y * Math.cos(cam.rot);
-      const things = [];
-      for (const b of map.solids) if (onScreen(b)) things.push([depth(b.cx, b.cy), b]);
-      const treesNow = cam.scale > 0.32;
-      if (treesNow) for (const t of map.trees) {
-        const x = px(t[0], t[1]), y = py(t[0], t[1]);
-        if (x > -20 && x < w + 20 && y > -30 && y < h + 20) things.push([depth(t[0], t[1]), t]);
-      }
-      things.sort((a, b) => b[0] - a[0]);
-      const windowsOn = raised && cam.scale > 0.45;
-      const red = accent();
-      for (const [, b] of things) {
-        if (Array.isArray(b)) { tree(b); continue; }
-        const selected = picked === b;
-        const hall = b.cat === "hostel" ? C.paint : null;
-        if (raised) {
-          const n = b.shape.length;
-          let turn = 0;
-          for (let i = 0; i < n; i++) { const p = b.shape[i], q = b.shape[(i + 1) % n]; turn += px(p[0], p[1]) * py(q[0], q[1]) - px(q[0], q[1]) * py(p[0], p[1]); }
-          for (let i = 0; i < n; i++) {
-            const p = b.shape[i], q = b.shape[(i + 1) % n];
-            const ax = px(p[0], p[1]), ay = py(p[0], p[1]), bx = px(q[0], q[1]), by = py(q[0], q[1]);
-            const len = Math.hypot(bx - ax, by - ay) || 1;
-            const nx = ((turn > 0 ? 1 : -1) * (by - ay)) / len, ny = ((turn > 0 ? -1 : 1) * (bx - ax)) / len;
-            if (ny < -0.05) continue;
-            const lit = Math.max(0, Math.min(1, 0.55 - 0.45 * nx + 0.1 * ny));
-            let wall = mix(C.wallShade, C.wallLit, lit);
-            if (hall) wall = mix(C.wallShade, C.wallLit, lit * 0.9 + 0.05);
-            ctx.fillStyle = selected ? mix(red.length === 7 ? red : "#d44a3f", "#000000", 0.35) : wall;
-            ctx.beginPath();
-            ctx.moveTo(ax, ay);
-            ctx.lineTo(bx, by);
-            ctx.lineTo(bx, py(q[0], q[1], b.height));
-            ctx.lineTo(ax, py(p[0], p[1], b.height));
-            ctx.closePath();
-            ctx.fill();
-            if (lit < 0.5 && !selected) {
-              ctx.globalAlpha = (0.5 - lit) * 0.5;
-              ctx.fillStyle = dots("#000000", 4, 0.8);
-              ctx.fill();
-              ctx.globalAlpha = 1;
-            }
-            ctx.strokeStyle = C.edge;
-            ctx.globalAlpha = 0.45;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-            if (windowsOn && !selected && len > 6) {
-              ctx.strokeStyle = C.windowInk;
-              ctx.globalAlpha = 0.62;
-              ctx.lineWidth = Math.max(1, cam.scale * 0.9);
-              ctx.setLineDash([2.4, 1.6, 2.4, 4.5, 2.4, 1.6, 2.4, 7].map((x) => x * Math.max(0.8, cam.scale * 0.7)));
-              const inset = 0.12;
-              for (let z = 1.9; z < b.height - 0.8; z += 3.3) {
-                ctx.beginPath();
-                ctx.moveTo(ax + (bx - ax) * inset, py(p[0], p[1], z) + (by - ay) * inset);
-                ctx.lineTo(bx - (bx - ax) * inset, py(q[0], q[1], z) - (by - ay) * inset);
-                ctx.stroke();
-              }
-              ctx.setLineDash([]);
-              ctx.globalAlpha = 1;
-            }
-          }
-        }
-        ctx.fillStyle = selected ? red : b.cat === "academic" || b.cat === "prp" ? C.roofClass : hall ? mix(C.roof, hall, 0.35) : C.roof;
-        ctx.strokeStyle = selected ? C.ink : C.edge;
-        ctx.lineWidth = selected ? 2 : 1;
-        ctx.beginPath();
-        path(b.shape, raised ? b.height : 0);
-        ctx.closePath();
-        for (const hole of b.holes) { path(hole, raised ? b.height : 0); ctx.closePath(); }
-        ctx.fill("evenodd");
-        ctx.stroke();
-      }
-      if (!treesNow && map.trees.length) {
-        ctx.fillStyle = C.crown;
-        ctx.beginPath();
-        for (const t of map.trees) { const x = px(t[0], t[1]), y = py(t[0], t[1]); ctx.moveTo(x + 1.2, y); ctx.arc(x, y, 1.2, 0, 7); }
-        ctx.fill();
-      }
+      render(cam, w, h, picked);
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      ctx.clearRect(0,0,w,h);
       labels();
     }
-
-    function tree(t) {
-      const x = px(t[0], t[1]), r = t[2] * cam.scale, z = t[2] * 1.4;
-      const y = py(t[0], t[1], cam.tilt > 0.02 ? z : 0);
-      if (r < 1.4) { ctx.fillStyle = C.crown; ctx.fillRect(x - 1, y - 1, 2, 2); return; }
-      if (cam.tilt > 0.02) { ctx.fillStyle = C.shadow; ctx.beginPath(); ctx.ellipse(x + r * 0.7, py(t[0], t[1]) - r * 0.2, r, r * 0.6, 0, 0, 7); ctx.fill(); }
-      ctx.fillStyle = C.crown;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-      ctx.fillStyle = C.crownLit;
-      ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.55, 0, 7); ctx.fill();
-    }
-
+    const widths = new Map();
     const big = map.solids.filter((b) => b.name).sort((a, b) => b.area - a.area);
     function labels() {
       ctx.font = "600 12.5px 'Segoe UI Variable Text', 'SF Pro Text', -apple-system, Roboto, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.lineWidth = 3.5;
-      ctx.strokeStyle = C.land;
+      ctx.strokeStyle = "#221e1b";
       const taken = [];
       const put = (text, x, y, strong) => {
-        const tw = ctx.measureText(text).width / 2 + 3;
-        if (x < -tw || x > w + tw || y < 0 || y > h) return;
+        const key = text + strong;
+        if (!widths.has(key)) widths.set(key, ctx.measureText(text).width / 2 + 3);
+        const tw = widths.get(key);
+        if (x < tw || x > w - tw || y < 10 || y > bottomTop || (y < topBottom && x - tw < topWidth)) return;
         if (!strong && taken.some((t) => Math.abs(t[0] - x) < t[2] + tw && Math.abs(t[1] - y) < 15)) return;
         taken.push([x, y, tw]);
-        ctx.fillStyle = C.ink;
+        ctx.fillStyle = "#eceae4";
         ctx.strokeText(text, x, y);
         ctx.fillText(text, x, y);
       };
@@ -305,26 +177,33 @@ const Campus = (() => {
       if (cam.scale > 0.42) for (const b of big.slice(0, cam.scale > 1.1 ? 120 : 28)) if (b !== picked) put(b.name, px(b.cx, b.cy), py(b.cx, b.cy, cam.tilt > 0.02 ? b.height : 0));
     }
 
+
+    // Coalesce input events into one frame. A settled camera consumes no frames.
     function frame(now) {
       raf = 0;
-      if (!running) return;
-      const dt = Math.min(64, now - (last || now));
+      if (!visible || document.hidden || lost) return;
+      const dt = Math.min(50, now - (last || now - 16));
       last = now;
       if (flight) flight(now);
-      else if (orbit) cam.rot += dt * 0.00007 * orbit;
-      if (!orbit && !drag && !flight && now - idleAt > 6000) orbit = 1;
-      if (inertia) {
-        cam.rot += inertia.v;
-        inertia.v *= 0.93;
-        if (Math.abs(inertia.v) < 0.0004) inertia = null;
+      else if (inertia && !drag) {
+        cam.rot += inertia.v * dt / 16;
+        inertia.v *= Math.pow(.89, dt/16);
+        if (Math.abs(inertia.v) < .0005) inertia = null;
       }
       draw();
-      raf = requestAnimationFrame(frame);
+      if (flight || (inertia && !drag)) start();
     }
-    const start = () => { if (!running && visible) { running = true; last = 0; raf = requestAnimationFrame(frame); } };
-    const stop = () => { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; };
+    function start() {
+      if (!raf && visible && !lost && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    function stop() {
+      cancelAnimationFrame(raf);
+      raf = last = 0;
+    }
 
     function fly(to, ms = 1100) {
+      inertia = null;
+      if (reduced) { flight = null; Object.assign(cam, to); start(); return; }
       const from = { ...cam };
       const t0 = performance.now();
       // Turn the short way round.
@@ -339,23 +218,25 @@ const Campus = (() => {
     }
 
     function flyTo(q) {
-      if (!q) { picked = null; fly({ ...home(), tilt: 1 }); orbit = 1; return null; }
+      if (!q) { picked = null; fly({ ...home(), tilt: 1 }); return null; }
       const n = q.toLowerCase();
       const b = map.solids.find((s) => s.name.toLowerCase() === n) || map.solids.find((s) => s.name.toLowerCase().includes(n));
       if (!b) return null;
       picked = b;
-      orbit = 0.35;
-      fly({ x: b.cx, y: b.cy, scale: clampScale(Math.max(1.35, Math.min(2.6, 220 / Math.sqrt(b.area + 1)))) });
+      const radius = Math.max(1, ...b.shape.map(([x,y]) => Math.hypot(x - b.cx, y - b.cy)));
+      const zoom = Math.max(1.35, Math.min(2.6, 220 / Math.sqrt(b.area + 1)));
+      fly({ x: b.cx, y: b.cy, scale: clampScale(Math.min(w * .47 / radius, zoom)) });
       return b;
     }
 
     // ---- hands on it ----------------------------------------------------------------------
     let drag = null, inertia = null;
     const pts = new Map();
-    const hold = () => { orbit = 0; flight = null; idleAt = performance.now(); opts.onTouch?.(); };
+    const hold = () => { flight = null; start(); opts.onTouch?.(); };
     canvas.addEventListener("pointerdown", (e) => {
-      pts.set(e.pointerId, [e.clientX, e.clientY]);
       if (e.pointerType === "mouse" && e.button !== 0) return;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      canvas.setPointerCapture(e.pointerId);
       drag = { x: e.clientX, y: e.clientY, moved: 0, axis: null, t: performance.now() };
       inertia = null;
       if (pts.size === 2) { const [a, b] = [...pts.values()]; drag.pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); drag.scale = cam.scale; }
@@ -367,7 +248,7 @@ const Campus = (() => {
         const [a, b] = [...pts.values()];
         cam.scale = clampScale(drag.scale * (Math.hypot(a[0] - b[0], a[1] - b[1]) / drag.pinch));
         hold();
-        if (!running) draw();
+        start();
         return;
       }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -379,14 +260,14 @@ const Campus = (() => {
       hold();
       const v = dx * 0.006;
       cam.rot += v;
-      inertia = { v: v * 0.6 };
+      inertia = reduced ? null : { v: Math.max(-.04, Math.min(.04, v * .5)) };
       if (e.pointerType === "mouse") cam.tilt = Math.max(0.35, Math.min(1, cam.tilt - dy * 0.004));
       drag.x = e.clientX;
       drag.y = e.clientY;
-      if (!running) draw();
+      start();
     });
     const up = (e) => {
-      const wasTap = drag && drag.moved < 6 && performance.now() - drag.t < 400;
+      const wasTap = pts.has(e.pointerId) && !drag?.pinch && drag && drag.moved < 6 && performance.now() - drag.t < 400;
       pts.delete(e.pointerId);
       if (wasTap && e.type === "pointerup") {
         const r = canvas.getBoundingClientRect();
@@ -399,7 +280,13 @@ const Campus = (() => {
         if (hit) { hold(); picked = hit; opts.onPick?.(hit); }
       }
       if (pts.size < 2 && drag) drag.pinch = null;
+      if (pts.size === 1 && drag) {
+        const [x,y] = pts.values().next().value;
+        Object.assign(drag, { x, y, moved: 10 });
+      }
       if (!pts.size) drag = null;
+      if (e.type === "pointercancel") inertia = null;
+      start();
     };
     canvas.addEventListener("pointerup", up);
     canvas.addEventListener("pointercancel", up);
@@ -412,26 +299,27 @@ const Campus = (() => {
       const after = ground(e.offsetX, e.offsetY);
       cam.x += before[0] - after[0];
       cam.y += before[1] - after[1];
-      if (!running) draw();
+      start();
     }, { passive: false });
     canvas.addEventListener("keydown", (e) => {
       const k = { ArrowLeft: -0.12, ArrowRight: 0.12 }[e.key];
-      if (k) { hold(); cam.rot += k; draw(); e.preventDefault(); }
-      if (e.key === "+" || e.key === "=") { hold(); cam.scale = clampScale(cam.scale * 1.2); draw(); }
-      if (e.key === "-") { hold(); cam.scale = clampScale(cam.scale / 1.2); draw(); }
+      if (k) { hold(); cam.rot += k; start(); e.preventDefault(); }
+      if (e.key === "+" || e.key === "=") { hold(); cam.scale = clampScale(cam.scale * 1.2); start(); }
+      if (e.key === "-") { hold(); cam.scale = clampScale(cam.scale / 1.2); start(); }
     });
     canvas.tabIndex = 0;
 
+
+    layer.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; stop(); });
+    layer.addEventListener("webglcontextrestored", () => { render = renderer(layer, map); lost = false; start(); });
     new ResizeObserver(resize).observe(canvas);
-    new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? start() : stop(); }, { threshold: 0.05 }).observe(canvas);
+    new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      if (visible) start(); else stop();
+    }).observe(canvas);
+    document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
     resize();
-    return { flyTo, cam, redraw: draw, reduce() { orbit = 0; } };
+    return { flyTo, cam, redraw: start, reduce() { reduced = true; inertia = null; } };
   }
-
-  async function load(base = "data/") {
-    const [campus, geo] = await Promise.all(["campus", "geo"].map((f) => fetch(`${base}${f}.json`).then((r) => r.json())));
-    return build(campus, geo);
-  }
-
   return { load, mount };
 })();

@@ -306,6 +306,7 @@ const skipsLeft = (n) => (n === 0 ? "no skips left" : n === 1 ? "1 skip left" : 
       // No data: a still of the map instead.
       canvas.replaceWith(Object.assign(document.createElement("img"), { src: "img/d-dark-map.jpg", alt: "The campus map", style: "position:absolute;inset:0;width:100%;height:100%;object-fit:cover" }));
       hint.remove();
+      $("#fly").hidden = true;
     }
   };
   new IntersectionObserver(([e]) => { if (e.isIntersecting) begin(); }, { rootMargin: "800px 0px" }).observe(canvas);

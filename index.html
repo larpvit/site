@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://app.larpvit.me/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/syne_mono.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=090">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -233,26 +233,27 @@
     <div>
       <div class="kicker"><b>05</b> Campus</div>
       <h2 style="margin-top:22px">The whole campus, <em>in 3D.</em></h2>
-      <p class="lede">Every block and every spot, floor plans for TT, SJT and PRP, and walking routes to your next class. It ships inside the app, so it works with no signal.</p>
+      <p class="lede">Explore Vellore here. In the app, walk or cycle to class and find rooms in TT, SJT and PRP offline.</p>
     </div>
     <div class="bottom">
       <div class="stats">
-        <div><b data-count="154">0</b><span>Blocks</span></div>
-        <div><b data-count="350" data-plus>0</b><span>Spots</span></div>
-        <div><b data-count="3">0</b><span>Floor plans</span></div>
-        <div><b>0<small style="font-size:.5em"> MB</small></b><span>To download</span></div>
+        <div><b data-count="179">0</b><span>Models</span></div>
+        <div><b data-count="270">0</b><span>Spots</span></div>
+        <div><b data-count="22">0</b><span>Floors</span></div>
+        <div><b>2</b><span>Route modes</span></div>
       </div>
       <div class="fly" id="fly">
         <button type="button" data-q="Main Building">Main Building</button>
         <button type="button" data-q="Technology Tower">TT</button>
         <button type="button" data-q="Silver Jubilee Tower">SJT</button>
+        <button type="button" data-q="Pearl Research Park">PRP</button>
         <button type="button" data-q="EV Periyar Library">Library</button>
         <button type="button" data-q="Mother Teresa">Hostels</button>
         <button type="button" data-q="">Whole campus</button>
       </div>
     </div>
   </div>
-  <div class="credit">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> · campus map by <a href="https://www.linkedin.com/in/jemankalita/" rel="noopener">Jeman</a></div>
+  <div class="credit">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></div>
 </section>
 
 <!-- ============================== screens ============================== -->
@@ -375,7 +376,7 @@
       <p class="lede" data-reveal style="margin-top:28px">larpVIT signs in to VTOP straight from your device. There's no larpVIT server in between, nothing to sign up for and no analytics.</p>
       <ul>
         <li data-reveal><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><strong>Kept locked.</strong> In Android Keystore on your phone, and the system keychain on a computer.</span></li>
-        <li data-reveal style="--d:.06s"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span><strong>Open source.</strong> Apache-2.0, every line on GitHub for anyone to read.</span></li>
+        <li data-reveal style="--d:.06s"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span><strong>Open source.</strong> AGPL-3.0-only, every line on GitHub for anyone to read.</span></li>
         <li data-reveal style="--d:.12s"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span><strong>Not VIT's.</strong> Made by a student, not affiliated with VIT.</span></li>
       </ul>
     </div>
@@ -454,13 +455,13 @@
     <div class="foot">
       <span>larpVIT · free and open source · not affiliated with VIT</span>
       <nav aria-label="Links"><a href="https://github.com/larpvit/larpvit-app" rel="noopener">GitHub</a><a href="https://github.com/larpvit/larpvit-app/releases" rel="noopener">Releases</a><a href="https://github.com/larpvit/larpvit-app/blob/main/CHANGELOG.md" rel="noopener">Changelog</a><a href="https://github.com/larpvit/larpvit-app/issues" rel="noopener">Report a bug</a><a href="/privacy/">Privacy</a></nav>
-      <p class="cred">Campus map by <a href="https://www.linkedin.com/in/jemankalita/" rel="noopener">Jeman</a> (MIT) · indoor plans from Atlas by VinnovateIT · map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors · Syne Mono (OFL) · larpVIT is <a href="https://github.com/larpvit/larpvit-app/blob/main/LICENSE" rel="noopener">Apache-2.0</a></p>
+      <p class="cred">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors · Syne Mono (OFL) · larpVIT is <a href="https://github.com/larpvit/larpvit-app/blob/main/LICENSE" rel="noopener">AGPL-3.0-only</a></p>
     </div>
   </div>
 </footer>
 
 <script src="js/mascot.js" defer></script>
-<script src="js/campus.js" defer></script>
-<script src="js/site.js" defer></script>
+<script src="js/campus.js?v=090" defer></script>
+<script src="js/site.js?v=090" defer></script>
 </body>
 </html>

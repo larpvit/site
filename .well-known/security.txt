@@ -1,0 +1,4 @@
+Contact: https://github.com/larpvit/larpvit-app/security/advisories/new
+Expires: 2027-12-01T00:00:00Z
+Canonical: https://app.larpvit.me/.well-known/security.txt
+Policy: https://github.com/larpvit/larpvit-app/security/policy

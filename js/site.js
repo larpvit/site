@@ -499,7 +499,6 @@ const skipsLeft = (n) => (n === 0 ? "no skips left" : n === 1 ? "1 skip left" : 
   const ua = navigator.userAgent;
   const os = /android/i.test(ua) ? "android" : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : /mac/i.test(ua) ? "mac" : /win/i.test(ua) ? "windows" : /linux|x11|cros/i.test(ua) ? "linux" : "android";
   const NAMES = { android: "Android", ios: "iPhone", mac: "macOS", windows: "Windows", linux: "Linux", "linux-deb": "Linux" };
-  const MATCH = { apk: /\.apk$/i, ipa: /\.ipa$/i, exe: /setup\.exe$/i, dmg: /\.dmg$/i, appimage: /\.appimage$/i, deb: /\.deb$/i };
   const mine = $(`.dl[data-os="${os}"]`);
   mine?.classList.add("me");
   if (mine) mine.parentElement.prepend(mine);
@@ -510,16 +509,24 @@ const skipsLeft = (n) => (n === 0 ? "no skips left" : n === 1 ? "1 skip left" : 
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then((rel) => {
       const v = rel.tag_name.replace(/^v/, "");
+      if (!/^v[0-9]+[.][0-9]+[.][0-9]+$/.test(rel.tag_name)) return;
+      const names = {
+        apk: "larpvit-" + v + ".apk", ipa: "larpvit-" + v + "-unsigned.ipa",
+        exe: "larpVIT_" + v + "_x64-setup.exe", dmg: "larpVIT_" + v + "_universal.dmg",
+        appimage: "larpVIT_" + v + "_amd64.AppImage", deb: "larpVIT_" + v + "_amd64.deb",
+      };
+      const assetFor = (kind) => rel.assets.find((a) => a.name === names[kind] &&
+        a.browser_download_url === "https://github.com/" + REPO + "/releases/download/" + rel.tag_name + "/" + a.name);
       const when = new Date(rel.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
       $$("[data-version]").forEach((el) => (el.textContent = `Version ${v} · ${when}`));
       for (const a of $$(".dl")) {
-        const asset = rel.assets.find((x) => MATCH[a.dataset.k].test(x.name));
+        const asset = assetFor(a.dataset.k);
         if (!asset) continue;
         a.href = asset.browser_download_url;
         a.querySelector(".sz b").textContent = mb(asset.size);
       }
       const k = mine?.dataset.k;
-      const asset = k && rel.assets.find((x) => MATCH[k].test(x.name));
+      const asset = k && assetFor(k);
       if (asset) {
         $("#main-dl").href = asset.browser_download_url;
         $("#main-dl small").textContent = mb(asset.size);
